@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verificação de Acesso</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo h1 {
+            font-size: 28px;
+            background: linear-gradient(45deg, #ff00ff, #00ffff, #ff00ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(255, 0, 255, 0.5);
+        }
+
+        .logo p {
+            color: #aaa;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .step {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: none;
+        }
+
+        .step.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .step h2 {
+            font-size: 20px;
+            margin-bottom: 20px;
+            color: #00ffff;
+            text-align: center;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #aaa;
+            font-size: 14px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #00ffff;
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.3);
+        }
+
+        .input-group input::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .captcha-container {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .captcha-code {
+            font-family: 'Courier New', monospace;
+            font-size: 24px;
+            letter-spacing: 5px;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            user-select: none;
+            color: #00ffff;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+        }
+
+        .captcha-input {
+            width: 100%;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 16px;
+            text-align: center;
+        }
+
+        .key-display {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            word-break: break-all;
+            font-family: 'Courier New', monospace;
+            font-size: 18px;
+            letter-spacing: 2px;
+            color: #00ff00;
+            text-shadow: 0 0 10px rgba(0, 255, 0, 0.5);
+            border: 1px solid rgba(0, 255, 0, 0.3);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(45deg, #ff00ff, #00ffff);
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255, 0, 255, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .message.success {
+            background: rgba(0, 255, 0, 0.1);
+            border: 1px solid rgba(0, 255, 0, 0.3);
+            color: #00ff00;
+        }
+
+        .message.error {
+            background: rgba(255, 0, 0, 0.1);
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            color: #ff0000;
+        }
+
+        .status {
+            text-align: center;
+            padding: 10px;
+            margin-top: 15px;
+            font-size: 14px;
+            color: #aaa;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #00ffff;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .timer {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 12px;
+            color: #ff6b6b;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">
+            <h1>🔐 VERIFICAÇÃO DE ACESSO</h1>
+            <p id="siteUrl">carregando...</p>
+        </div>
+
+        <!-- Step 1: Código Aleatório -->
+        <div class="step active" id="step1">
+            <h2>🔐 Insira o Código Aleatório</h2>
+            <div class="input-group">
+                <label for="randomCode">Código Aleatório:</label>
+                <input type="text" id="randomCode" placeholder="Digite o código aleatório" autocomplete="off">
+            </div>
+            <button class="btn" onclick="verifyRandomCode()">Verificar Código</button>
+            <div id="message1"></div>
+        </div>
+
+        <!-- Step 2: Código de Verificação -->
+        <div class="step" id="step2">
+            <h2>✅ Código Ativo</h2>
+            <div class="message success">
+                Seu código aleatório está ativo!<br>
+                Por favor, insira seu código de verificação abaixo.
+            </div>
+            <div class="input-group">
+                <label for="verifyCode">Código de Verificação:</label>
+                <input type="text" id="verifyCode" placeholder="Digite o código de verificação" autocomplete="off">
+            </div>
+            <button class="btn" onclick="verifyUserCode()">Verificar Usuário</button>
+            <div id="message2"></div>
+        </div>
+
+        <!-- Step 3: CAPTCHA -->
+        <div class="step" id="step3">
+            <h2>🤖 Verificação Humana</h2>
+            <div class="captcha-container">
+                <div class="captcha-code" id="captchaCode">XXXX-XXXX</div>
+                <div class="input-group">
+                    <input type="text" class="captcha-input" id="captchaInput" placeholder="Digite o código acima" autocomplete="off">
+                </div>
+                <button class="btn" style="width: auto; padding: 8px 20px;" onclick="refreshCaptcha()">🔄 Atualizar</button>
+            </div>
+            <button class="btn" onclick="verifyCaptcha()">Confirmar Verificação</button>
+            <div id="message3"></div>
+        </div>
+
+        <!-- Step 4: Gerar Key -->
+        <div class="step" id="step4">
+            <h2>🔑 Sua Key de Acesso</h2>
+            <div class="key-display" id="generatedKey">Gerando...</div>
+            <div class="message success">
+                ✅ Key gerada com sucesso!<br>
+                Esta key é válida por 24 horas.
+            </div>
+            <div class="input-group">
+                <label for="activateKey">Digite esta key no seu script:</label>
+                <input type="text" id="activateKey" value="" readonly>
+            </div>
+            <button class="btn" onclick="copyKey()">📋 Copiar Key</button>
+            <div class="timer" id="keyTimer"></div>
+            <div id="message4"></div>
+        </div>
+
+        <!-- Step 5: Ativar Key -->
+        <div class="step" id="step5">
+            <h2>🎮 Ativar Key no Jogo</h2>
+            <div class="message success">
+                Key gerada com sucesso!<br>
+                Agora ative-a no seu jogo/script.
+            </div>
+            <div class="input-group">
+                <label for="gameKey">Insira sua Key:</label>
+                <input type="text" id="gameKey" placeholder="Cole sua key aqui" autocomplete="off">
+            </div>
+            <button class="btn" onclick="activateKey()">Ativar Key</button>
+            <div id="message5"></div>
+        </div>
+
+        <div class="status" id="status"></div>
+    </div>
+
+    <script>
+        // Configurações
+        const SITE_NAME = "seu-site.github.io"; // Mude para sua URL real
+        const VALID_KEYS = {}; // Armazenamento em memória (em produção usar backend)
+        
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('siteUrl').textContent = SITE_NAME;
+            refreshCaptcha();
+        });
+
+        // Função para mostrar mensagem
+        function showMessage(elementId, message, type = 'error') {
+            const el = document.getElementById(elementId);
+            el.innerHTML = `<div class="message ${type}">${message}</div>`;
+            setTimeout(() => {
+                el.innerHTML = '';
+            }, 5000);
+        }
+
+        // Função para mudar de step
+        function goToStep(stepNumber) {
+            document.querySelectorAll('.step').forEach(step => {
+                step.classList.remove('active');
+            });
+            document.getElementById(`step${stepNumber}`).classList.add('active');
+        }
+
+        // Verificar Código Aleatório
+        function verifyRandomCode() {
+            const code = document.getElementById('randomCode').value.trim();
+            
+            if (!code) {
+                showMessage('message1', '⚠️ Por favor, insira o código aleatório');
+                return;
+            }
+
+            // Simula verificação (em produção, verificar no backend)
+            document.getElementById('message1').innerHTML = '<div class="loading"></div>';
+            
+            setTimeout(() => {
+                // Aceita qualquer código para teste
+                showMessage('message1', '✅ Código verificado com sucesso!', 'success');
+                setTimeout(() => {
+                    goToStep(2);
+                }, 1000);
+            }, 1500);
+        }
+
+        // Verificar Código de Usuário
+        function verifyUserCode() {
+            const code = document.getElementById('verifyCode').value.trim();
+            
+            if (!code) {
+                showMessage('message2', '⚠️ Por favor, insira o código de verificação');
+                return;
+            }
+
+            document.getElementById('message2').innerHTML = '<div class="loading"></div>';
+            
+            setTimeout(() => {
+                showMessage('message2', '✅ Usuário verificado!', 'success');
+                setTimeout(() => {
+                    goToStep(3);
+                }, 1000);
+            }, 1500);
+        }
+
+        // CAPTCHA
+        function generateCaptcha() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let captcha = '';
+            for (let i = 0; i < 4; i++) {
+                captcha += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return captcha;
+        }
+
+        function refreshCaptcha() {
+            const captcha = generateCaptcha();
+            document.getElementById('captchaCode').textContent = captcha;
+            window.currentCaptcha = captcha;
+        }
+
+        function verifyCaptcha() {
+            const input = document.getElementById('captchaInput').value.trim().toUpperCase();
+            
+            if (!input) {
+                showMessage('message3', '⚠️ Por favor, insira o código CAPTCHA');
+                return;
+            }
+
+            if (input !== window.currentCaptcha) {
+                showMessage('message3', '❌ CAPTCHA incorreto! Tente novamente.');
+                refreshCaptcha();
+                return;
+            }
+
+            document.getElementById('message3').innerHTML = '<div class="loading"></div>';
+            
+            setTimeout(() => {
+                showMessage('message3', '✅ Verificação humana concluída!', 'success');
+                setTimeout(() => {
+                    generateKey();
+                    goToStep(4);
+                }, 1000);
+            }, 1500);
+        }
+
+        // Gerar Key
+        function generateKey() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let key = '';
+            for (let i = 0; i < 32; i++) {
+                key += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            
+            // Formatar com hífens a cada 8 caracteres
+            const formattedKey = key.match(/.{1,8}/g).join('-');
+            
+            document.getElementById('generatedKey').textContent = formattedKey;
+            document.getElementById('activateKey').value = formattedKey;
+            
+            // Salvar key temporariamente (24 horas)
+            const expiryTime = Date.now() + (24 * 60 * 60 * 1000); // 24 horas
+            VALID_KEYS[formattedKey] = {
+                activated: false,
+                expiry: expiryTime
+            };
+            
+            // Iniciar contador
+            updateTimer(formattedKey);
+            
+            window.currentKey = formattedKey;
+        }
+
+        function updateTimer(key) {
+            const timerEl = document.getElementById('keyTimer');
+            
+            const update = () => {
+                if (!VALID_KEYS[key]) return;
+                
+                const remaining = VALID_KEYS[key].expiry - Date.now();
+                if (remaining <= 0) {
+                    timerEl.textContent = '⏰ Key expirada!';
+                    return;
+                }
+                
+                const hours = Math.floor(remaining / (1000 * 60 * 60));
+                const minutes = Math.floor((remaining % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((remaining % (1000 * 60)) / 1000);
+                
+                timerEl.textContent = `⏰ Tempo restante: ${hours}h ${minutes}m ${seconds}s`;
+                
+                if (remaining > 0) {
+                    setTimeout(update, 1000);
+                }
+            };
+            
+            update();
+        }
+
+        function copyKey() {
+            const key = document.getElementById('activateKey').value;
+            navigator.clipboard.writeText(key).then(() => {
+                const btn = event.target;
+                const originalText = btn.textContent;
+                btn.textContent = '✅ Copiado!';
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                }, 2000);
+            });
+        }
+
+        // Ativar Key no Jogo
+        function activateKey() {
+            const key = document.getElementById('gameKey').value.trim().toUpperCase();
+            
+            if (!key) {
+                showMessage('message5', '⚠️ Por favor, insira sua key');
+                return;
+            }
+
+            if (!VALID_KEYS[key]) {
+                showMessage('message5', '❌ Key inválida ou expirada!');
+                return;
+            }
+
+            if (VALID_KEYS[key].activated) {
+                showMessage('message5', '⚠️ Esta key já foi ativada!');
+                return;
+            }
+
+            document.getElementById('message5').innerHTML = '<div class="loading"></div>';
+            
+            setTimeout(() => {
+                VALID_KEYS[key].activated = true;
+                
+                showMessage('message5', '🎉 Key ativada com sucesso!<br>Agora você pode acessar o jogo!', 'success');
+                
+                // Redirecionar ou mostrar mensagem final
+                setTimeout(() => {
+                    alert('✅ Acesso liberado! Sua key foi ativada com sucesso.');
+                }, 2000);
+            }, 1500);
+        }
+
+        // Atalho para testes
+        window.VALID_KEYS = VALID_KEYS;
+    </script>
+</body>
+</html>
